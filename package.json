@@ -9,7 +9,9 @@
   "scripts": {
     "typecheck": "tsc -b && tsc -p apps/web",
     "test": "vitest run --passWithNoTests",
-    "lint": "biome check ."
+    "lint": "biome check .",
+    "db:migrate": "node packages/control/src/migrateCommand.ts",
+    "dev": "pnpm --filter @rushes/web dev"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",

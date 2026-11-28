@@ -1,0 +1,30 @@
+# The web app and control-plane API: Next.js standalone output on Node 24,
+# running as an unprivileged user. Secrets arrive as Fly secrets at runtime,
+# never as build arguments.
+FROM node:24-slim AS build
+WORKDIR /src
+RUN corepack enable
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY apps/web/package.json apps/web/
+COPY packages/control/package.json packages/control/
+COPY packages/media/package.json packages/media/
+COPY packages/pipeline/package.json packages/pipeline/
+COPY packages/productions/package.json packages/productions/
+COPY packages/connectors/package.json packages/connectors/
+COPY apps/worker/package.json apps/worker/
+COPY apps/supervisor/package.json apps/supervisor/
+RUN pnpm install --frozen-lockfile --filter @rushes/web...
+COPY tsconfig.base.json ./
+COPY packages packages
+COPY apps/web apps/web
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN pnpm --filter @rushes/web build
+
+FROM node:24-slim
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 HOSTNAME=0.0.0.0
+COPY --from=build --chown=node:node /src/apps/web/.next/standalone ./
+COPY --from=build --chown=node:node /src/apps/web/.next/static ./apps/web/.next/static
+USER node
+EXPOSE 8080
+CMD ["node", "apps/web/server.js"]

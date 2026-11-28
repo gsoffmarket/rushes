@@ -18,6 +18,7 @@
     "@rushes/pipeline": "workspace:^",
     "@rushes/productions": "workspace:^",
     "next": "16",
+    "openid-client": "^6",
     "pg": "^8",
     "react": "19",
     "react-dom": "19",

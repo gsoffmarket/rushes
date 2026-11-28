@@ -44,7 +44,6 @@ const config = z
       .default("rushes"),
     SPRITE_LABELS: z.string().default("rushes"),
     WORKER_BUNDLE_PATH: z.string().startsWith("/"),
-    WORKER_BUNDLE_SHA256: z.string().regex(/^[0-9a-f]{64}$/),
     WORKER_API_BASE_URL: z.url(),
     BOX_GATEWAY_URL: z.url(),
     BOX_UPLOAD_GATEWAY_URL: z.url(),
@@ -58,10 +57,13 @@ const config = z
   })
   .parse(process.env);
 
+// The image build records the bundle's digest next to it; refusing to start
+// on a mismatch means a Sprite can only ever receive the code that was built.
 const bundle = readFileSync(config.WORKER_BUNDLE_PATH);
-if (sha256(bundle) !== config.WORKER_BUNDLE_SHA256) {
+const bundleSha256 = readFileSync(`${config.WORKER_BUNDLE_PATH}.sha256`, "utf8").trim();
+if (sha256(bundle) !== bundleSha256) {
   throw new Error(
-    `worker bundle at ${config.WORKER_BUNDLE_PATH} does not match WORKER_BUNDLE_SHA256`,
+    `worker bundle at ${config.WORKER_BUNDLE_PATH} does not match its recorded SHA-256`,
   );
 }
 
@@ -98,14 +100,14 @@ async function launchWorker(
   const provisioned = await provisionWorker(pool, {
     productionId,
     spriteName,
-    bundleDigest: config.WORKER_BUNDLE_SHA256,
+    bundleDigest: bundleSha256,
     ...(fault ? { replacingFault: fault } : {}),
   });
   try {
     await fleet.launch({
       spriteName,
       bundle,
-      bundleSha256: config.WORKER_BUNDLE_SHA256,
+      bundleSha256: bundleSha256,
       environment: {
         WORKER_API_BASE_URL: config.WORKER_API_BASE_URL,
         WORKER_BOOTSTRAP_NONCE: provisioned.bootstrapNonce,

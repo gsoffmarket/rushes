@@ -1,0 +1,27 @@
+# Web app and control-plane API. The app name is set at deploy time with
+# --app, because Fly app names are global.
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile.web"
+
+[env]
+  NODE_ENV = "production"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Workers report to this app, so it stays running while any job is open.
+  auto_stop_machines = "off"
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
