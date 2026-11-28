@@ -1,0 +1,33 @@
+{
+  "description": "Recordings used by the public Rushes demo. All are US-government works by NASA, in the public domain in the United States per their Wikimedia Commons pages. No media files are stored in this repository; scripts/seed-demo-corpus.sh fetches and prepares them.",
+  "accessed": "2026-11-28",
+  "recordings": [
+    {
+      "title": "President Kennedy's speech at Rice University, 12 September 1962",
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:President_Kennedy%27s_Speech_at_Rice_University.ogv",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/1/16/President_Kennedy%27s_Speech_at_Rice_University.ogv",
+      "licence": "Public domain in the United States: solely created by NASA (Commons category PD NASA). The JFK Library lists the recording's copyright status as Public Domain.",
+      "author": "NASA",
+      "preparation": "Split into two halves at 09:00 and re-encoded to H.264/AAC 640x480 so each upload fits the Box connector's 50 MiB limit.",
+      "uploadedAs": ["kennedy-rice-1962-part1.mp4", "kennedy-rice-1962-part2.mp4"]
+    },
+    {
+      "title": "President Nixon telephones the Apollo 11 crew on the Moon, 20 July 1969",
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:President_Nixon_telephones_the_Apollo_11_crew_on_the_Moon.ogv",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/9/9d/President_Nixon_telephones_the_Apollo_11_crew_on_the_Moon.ogv",
+      "licence": "Public domain in the United States: solely created by NASA (Commons category PD NASA).",
+      "author": "NASA",
+      "preparation": "Re-encoded to H.264/AAC.",
+      "uploadedAs": ["nixon-apollo11-call-1969.mp4"]
+    },
+    {
+      "title": "Apollo 11 crew prelaunch press conference, 15 July 1969",
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Apollo_11_Crew_Prelaunch_Press_Conference.webm",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Apollo_11_Crew_Prelaunch_Press_Conference.webm",
+      "licence": "Public domain in the United States: solely created by NASA (Commons category PD NASA). NASA ID KSC-19690715-MH-NAS01-0001.",
+      "author": "NASA",
+      "preparation": "First 8 minutes, re-encoded to H.264/AAC. Added after the first run to demonstrate folder watching.",
+      "uploadedAs": ["apollo11-prelaunch-press-1969.mp4"]
+    }
+  ]
+}
