@@ -11,7 +11,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { ConnectorError } from "./gateway.js";
+import { ConnectorError } from "./gateway.ts";
 
 export const MODEL_ID = "claude-opus-5-5";
 const PLACEHOLDER_KEY = "injected-by-sprites-gateway";

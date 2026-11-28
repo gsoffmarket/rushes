@@ -6,7 +6,7 @@ import {
   parseRational,
   snapToFrames,
   usToSeconds,
-} from "./timecode.js";
+} from "./timecode.ts";
 
 const ntsc = { num: 30000, den: 1001 };
 const film = { num: 24000, den: 1001 };
