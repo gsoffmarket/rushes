@@ -1,0 +1,19 @@
+{
+  "name": "@rushes/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bundle": "esbuild src/main.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/rushes-worker.mjs --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --legal-comments=external",
+    "start": "node dist/rushes-worker.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14",
+    "@rushes/connectors": "workspace:^",
+    "@rushes/media": "workspace:^",
+    "@rushes/pipeline": "workspace:^",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

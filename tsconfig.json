@@ -12,6 +12,9 @@
     },
     {
       "path": "packages/pipeline"
+    },
+    {
+      "path": "apps/worker"
     }
   ]
 }
