@@ -256,7 +256,7 @@ test("stringout segments from mixed sources concatenate onto one canvas", async 
       out,
       stringoutCanvas,
     );
-    expect(await streamSummary(out)).toBe("h264|video|1920|1080\naac|audio|48000|2");
+    expect(await streamSummary(out)).toBe("h264|video|1280|720\naac|audio|48000|2");
     paths.push(out);
   }
   const list = fixture("concat.txt");

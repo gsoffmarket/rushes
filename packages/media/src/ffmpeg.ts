@@ -311,9 +311,12 @@ export interface StringoutCanvas {
   readonly frameRate: Rational;
 }
 
+// The stringout is a viewing reference for the editor, who relinks the
+// timeline to camera originals for the cut, so 720p keeps parts small enough
+// for Box's upload cap without hurting that purpose.
 export const stringoutCanvas: StringoutCanvas = {
-  width: 1920,
-  height: 1080,
+  width: 1280,
+  height: 720,
   frameRate: { num: 25, den: 1 },
 };
 
@@ -373,7 +376,7 @@ export async function renderStringoutSegment(
     "-preset",
     "veryfast",
     "-crf",
-    "20",
+    "24",
     "-r",
     rate,
     "-c:a",

@@ -56,6 +56,8 @@ describe("operation keys", () => {
         sourceId,
         boxItemId: "123",
         boxVersionId: "v1",
+        sizeBytes: 10,
+        sourceName: "a.mov",
         audioStreamIndex: 1,
         chunks: [{ ordinal: 0, inUs: 0, outUs: 60_000_000 }],
         languageCode,

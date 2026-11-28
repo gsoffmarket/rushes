@@ -360,7 +360,7 @@ describe("a prepare job through the worker protocol", () => {
     expect(
       (
         await commit(token, render as Claimed, {
-          artifact: clip,
+          artifacts: [clip],
           actualInUs: 1_000_000,
           actualOutUs: 5_360_000,
         })
