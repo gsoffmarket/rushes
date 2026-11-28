@@ -1,0 +1,13 @@
+# The supervisor has no public service: it only talks to Postgres and the
+# Sprites API.
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile.supervisor"
+
+[env]
+  NODE_ENV = "production"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

@@ -1,0 +1,31 @@
+# The supervisor image carries the worker bundle it installs on Sprites, and
+# that bundle's SHA-256, computed here once. The image digest therefore pins
+# exactly which worker code every Sprite runs.
+FROM node:24-slim AS build
+WORKDIR /src
+RUN corepack enable
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY apps/web/package.json apps/web/
+COPY packages/control/package.json packages/control/
+COPY packages/media/package.json packages/media/
+COPY packages/pipeline/package.json packages/pipeline/
+COPY packages/productions/package.json packages/productions/
+COPY packages/connectors/package.json packages/connectors/
+COPY apps/worker/package.json apps/worker/
+COPY apps/supervisor/package.json apps/supervisor/
+RUN pnpm install --frozen-lockfile --filter @rushes/worker... --filter @rushes/supervisor...
+COPY tsconfig.base.json ./
+COPY packages packages
+COPY apps/worker apps/worker
+COPY apps/supervisor apps/supervisor
+RUN pnpm --filter @rushes/worker bundle && pnpm --filter @rushes/supervisor bundle \
+  && sha256sum apps/worker/dist/rushes-worker.mjs | cut -d' ' -f1 > apps/worker/dist/rushes-worker.mjs.sha256
+
+FROM node:24-slim
+WORKDIR /app
+ENV NODE_ENV=production WORKER_BUNDLE_PATH=/app/rushes-worker.mjs MIGRATIONS_DIR=/app/db/migrations
+COPY --from=build /src/apps/supervisor/dist/rushes-supervisor.mjs ./
+COPY --from=build /src/apps/worker/dist/rushes-worker.mjs /src/apps/worker/dist/rushes-worker.mjs.sha256 ./
+COPY db/migrations db/migrations
+USER node
+CMD ["node", "rushes-supervisor.mjs"]
