@@ -157,7 +157,13 @@ async function projectScan(context: Context, output: Output<"SCAN">): Promise<Ne
 }
 
 async function projectIngest(context: Context, output: Output<"INGEST">): Promise<NewTask[]> {
-  const input = context.input as { sourceId: string; boxItemId: string; boxVersionId: string };
+  const input = context.input as {
+    sourceId: string;
+    boxItemId: string;
+    boxVersionId: string;
+    sizeBytes: number;
+    name: string;
+  };
   const hasSpeechTrack = output.audioStreamIndex !== null;
   await context.client.query(
     `UPDATE source_versions SET sha256 = $3, probe = $4, duration_us = $5, state = $6
@@ -182,6 +188,8 @@ async function projectIngest(context: Context, output: Output<"INGEST">): Promis
     sourceId: input.sourceId,
     boxItemId: input.boxItemId,
     boxVersionId: input.boxVersionId,
+    sizeBytes: input.sizeBytes,
+    sourceName: input.name,
     audioStreamIndex: output.audioStreamIndex,
     chunks: planChunks(output.durationUs),
     languageCode: rows[0]?.language ?? null,
@@ -417,9 +425,10 @@ async function projectRender(
   output: Output<"RENDER_SELECT">,
 ): Promise<NewTask[]> {
   const input = context.input as { deliveryId: string; selectionRevisionId: string };
-  if (output.artifact.kind !== "clip")
-    throw new Error(`render produced a ${output.artifact.kind}, not a clip`);
-  await insertArtifacts(context, input.deliveryId, [output.artifact], input.selectionRevisionId);
+  if (output.artifacts.some((artifact) => artifact.kind !== "clip")) {
+    throw new Error("render produced something other than clips");
+  }
+  await insertArtifacts(context, input.deliveryId, output.artifacts, input.selectionRevisionId);
   return [];
 }
 

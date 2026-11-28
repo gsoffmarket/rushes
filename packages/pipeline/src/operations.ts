@@ -65,6 +65,8 @@ export const IngestInput = z.object({
 export const TranscribeChunkInput = z.object({
   boxItemId: boxId,
   boxVersionId: z.string().min(1).max(64),
+  sizeBytes: z.number().int().positive(),
+  sourceName: z.string().min(1).max(255),
   audioStreamIndex: z.number().int().nonnegative(),
   chunkOrdinal: z.number().int().nonnegative(),
   inUs: z.number().int().nonnegative(),
@@ -240,6 +242,8 @@ export function transcriptionTasks(request: {
   sourceId: string;
   boxItemId: string;
   boxVersionId: string;
+  sizeBytes: number;
+  sourceName: string;
   audioStreamIndex: number;
   chunks: readonly { ordinal: number; inUs: number; outUs: number }[];
   languageCode: string | null;
@@ -249,6 +253,8 @@ export function transcriptionTasks(request: {
     const input = {
       boxItemId: request.boxItemId,
       boxVersionId: request.boxVersionId,
+      sizeBytes: request.sizeBytes,
+      sourceName: request.sourceName,
       audioStreamIndex: request.audioStreamIndex,
       chunkOrdinal: chunk.ordinal,
       inUs: chunk.inUs,

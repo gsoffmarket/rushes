@@ -138,7 +138,8 @@ const uploadedArtifact = z.object({
 export type UploadedArtifact = z.infer<typeof uploadedArtifact>;
 
 export const RenderSelectOutput = z.object({
-  artifact: uploadedArtifact,
+  // One clip, or consecutive parts when it exceeds the Box upload cap.
+  artifacts: z.array(uploadedArtifact).min(1).max(20),
   actualInUs: us,
   actualOutUs: us,
 });
