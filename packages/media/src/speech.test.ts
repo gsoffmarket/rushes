@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type ChunkWord, CHUNK_US, mergeChunks, planChunks, quoteOf } from "./speech.js";
+import { CHUNK_US, type ChunkWord, mergeChunks, planChunks, quoteOf } from "./speech.js";
 
 const word = (text: string, startMs: number, endMs = startMs + 200): ChunkWord => ({
   text,
@@ -79,7 +79,13 @@ describe("mergeChunks", () => {
   });
 
   test("speaker labels stay scoped to their chunk", () => {
-    const merged = mergeChunks(chunks, new Map([[0, [word("hi", 1_000)]], [1, [word("yes", 5_000)]]]));
+    const merged = mergeChunks(
+      chunks,
+      new Map([
+        [0, [word("hi", 1_000)]],
+        [1, [word("yes", 5_000)]],
+      ]),
+    );
     expect(merged.words.map((w) => w.speaker)).toEqual(["0:A", "1:A"]);
   });
 
