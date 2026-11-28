@@ -2,6 +2,10 @@ import Link from "next/link";
 import { copy } from "@/copy";
 import { env } from "@/server/env";
 
+// The landing page reads the installation mode, which is runtime
+// configuration, so it is rendered per request rather than at build time.
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   const isDemo = env().APP_MODE === "demo";
   return (
