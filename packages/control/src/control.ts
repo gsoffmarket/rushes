@@ -47,7 +47,9 @@ export interface NewTask {
   readonly operationKey: string;
   readonly input: unknown;
   readonly dependsOnKeys: readonly string[];
-  // Tasks already in the job that must also wait for this new one.
+  // Tasks already in the job that must also wait for this new one. These are
+  // barrier edges: the waiting task runs once this one ends, even if it
+  // failed, so one corrupt source cannot stop every scene from being matched.
   readonly requiredByKeys?: readonly string[];
   readonly maxAttempts?: number;
 }
@@ -151,19 +153,20 @@ async function insertTasks(
     [jobId, keys],
   );
   const byKey = new Map(rows.map((row) => [row.operation_key, row]));
-  const link = async (taskKey: string, dependsOnKey: string) => {
+  const link = async (taskKey: string, dependsOnKey: string, toleratesFailure: boolean) => {
     const dependent = byKey.get(taskKey);
     const dependency = byKey.get(dependsOnKey);
     if (!dependent || !dependency) {
       throw new Error(`task ${taskKey} depends on unknown task ${dependsOnKey}`);
     }
     await client.query(
-      "INSERT INTO task_dependencies (job_id, task_id, depends_on_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
-      [jobId, dependent.id, dependency.id],
+      `INSERT INTO task_dependencies (job_id, task_id, depends_on_id, tolerates_failure)
+       VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
+      [jobId, dependent.id, dependency.id, toleratesFailure],
     );
   };
   for (const task of tasks) {
-    for (const dependency of task.dependsOnKeys) await link(task.operationKey, dependency);
+    for (const dependency of task.dependsOnKeys) await link(task.operationKey, dependency, false);
     for (const dependent of task.requiredByKeys ?? []) {
       // Adding a prerequisite to a task that has already started would let it
       // run without that input; the planner must only extend waiting tasks.
@@ -172,7 +175,7 @@ async function insertTasks(
           `task ${dependent} already started; cannot add prerequisite ${task.operationKey}`,
         );
       }
-      await link(dependent, task.operationKey);
+      await link(dependent, task.operationKey, true);
     }
   }
   return inserted;
@@ -374,7 +377,8 @@ export async function claimTasks(
            OR (t.state IN ('leased', 'waiting_provider') AND t.lease_expires_at <= now()))
          AND NOT EXISTS (
            SELECT 1 FROM task_dependencies d JOIN tasks p ON p.id = d.depends_on_id
-           WHERE d.task_id = t.id AND p.state NOT IN ('succeeded', 'skipped'))
+           WHERE d.task_id = t.id AND p.state NOT IN ('succeeded', 'skipped')
+             AND NOT (d.tolerates_failure AND p.state = 'failed'))
        ORDER BY t.created_at, t.id LIMIT $4
        FOR UPDATE OF t SKIP LOCKED`,
       [worker.productionId, CLAIMABLE_JOB_STATES, request.operationTypes, request.limit],
@@ -523,16 +527,23 @@ export interface TaskResult {
   readonly output: unknown;
   readonly receiptBoxItemId: string | null;
   readonly receiptSha256: string | null;
-  // Follow-on tasks created atomically with this result, e.g. one INGEST
-  // per file found by a SCAN.
-  readonly spawn: readonly NewTask[];
 }
+
+// A Projection runs inside the commit transaction: it writes the result into
+// editorial tables and returns follow-on tasks, so a result, its projection
+// and the work it unlocks become visible together or not at all. It runs for
+// adopted results too, because a reused result still has to unlock this job.
+export type Projection = (
+  client: PoolClient,
+  commit: { operationId: string; adopted: boolean; jobId: string },
+) => Promise<readonly NewTask[]>;
 
 export async function commitTask(
   pool: Pool,
   worker: WorkerIdentity,
   lease: { taskId: string; leaseToken: string },
   result: TaskResult,
+  project?: Projection,
 ): Promise<{ operationId: string; adopted: boolean }> {
   return transaction(pool, async (client) => {
     await lockCurrent(client, worker);
@@ -576,7 +587,8 @@ export async function commitTask(
       "UPDATE tasks SET state = 'succeeded', operation_id = $2, lease_token_hash = NULL, lease_expires_at = NULL, error = NULL, updated_at = now() WHERE id = $1",
       [lease.taskId, operationId],
     );
-    await insertTasks(client, task.jobId, worker.productionId, result.spawn);
+    const spawn = project ? await project(client, { operationId, adopted, jobId: task.jobId }) : [];
+    await insertTasks(client, task.jobId, worker.productionId, spawn);
     await emit(
       client,
       worker.productionId,
@@ -665,8 +677,9 @@ export async function failTask(
 async function skipDependents(client: PoolClient, taskId: string): Promise<void> {
   await client.query(
     `WITH RECURSIVE downstream AS (
-       SELECT task_id FROM task_dependencies WHERE depends_on_id = $1
-       UNION SELECT d.task_id FROM task_dependencies d JOIN downstream ds ON d.depends_on_id = ds.task_id)
+       SELECT task_id FROM task_dependencies WHERE depends_on_id = $1 AND NOT tolerates_failure
+       UNION SELECT d.task_id FROM task_dependencies d JOIN downstream ds ON d.depends_on_id = ds.task_id
+       WHERE NOT d.tolerates_failure)
      UPDATE tasks SET state = 'skipped', updated_at = now()
      WHERE id IN (SELECT task_id FROM downstream) AND state IN ('pending', 'retry_scheduled')`,
     [taskId],

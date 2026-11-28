@@ -1,3 +1,7 @@
+-- A barrier edge lets the waiting task run once its prerequisite ends, even
+-- if it failed: one unreadable source must not stop scene matching.
+ALTER TABLE task_dependencies ADD COLUMN tolerates_failure boolean NOT NULL DEFAULT false;
+
 -- Editorial data: what the footage is, what was said, which passages serve
 -- which scene, and what was delivered. Version rows are immutable; a change
 -- adds a revision and moves a pointer.

@@ -100,7 +100,6 @@ const result = (output: unknown) => ({
   output,
   receiptBoxItemId: null,
   receiptSha256: null,
-  spawn: [],
 });
 
 test("migrations are idempotent", async () => {
@@ -292,15 +291,14 @@ describe("exactly-once commitment", () => {
     });
     const [task] = await claimTasks(pool, worker, { operationTypes: ["SCAN"], limit: 1, ...lease });
     const probes = [key("a"), key("b")];
-    await commitTask(pool, worker, task as never, {
-      ...result({ files: 2 }),
-      spawn: probes.map((operationKey) => ({
+    await commitTask(pool, worker, task as never, result({ files: 2 }), async () =>
+      probes.map((operationKey) => ({
         operationType: "PROBE",
         operationKey,
         input: {},
         dependsOnKeys: [scan],
       })),
-    });
+    );
     const claimed = await claimTasks(pool, worker, {
       operationTypes: ["PROBE"],
       limit: 4,
@@ -452,6 +450,62 @@ describe("supervision", () => {
 });
 
 describe("work discovered mid-job", () => {
+  test("a barrier still runs after a source it waits for fails", async () => {
+    const worker = await activeWorker();
+    const scan = key("scan");
+    const barrier = key("barrier");
+    const match = key("match");
+    await createJob(pool, {
+      productionId,
+      kind: "PREPARE",
+      budgetLimitUsd: "1",
+      tasks: [
+        { operationType: "SCAN", operationKey: scan, input: {}, dependsOnKeys: [] },
+        {
+          operationType: "TRANSCRIPTS_READY",
+          operationKey: barrier,
+          input: {},
+          dependsOnKeys: [scan],
+        },
+        { operationType: "MATCH_SCENE", operationKey: match, input: {}, dependsOnKeys: [barrier] },
+      ],
+    });
+    const [scanTask] = await claimTasks(pool, worker, {
+      operationTypes: ["SCAN"],
+      limit: 1,
+      ...lease,
+    });
+    const corrupt = key("corrupt");
+    await commitTask(pool, worker, scanTask as never, result({}), async () => [
+      {
+        operationType: "INGEST",
+        operationKey: corrupt,
+        input: {},
+        dependsOnKeys: [],
+        requiredByKeys: [barrier],
+        maxAttempts: 1,
+      },
+    ]);
+    const [ingest] = await claimTasks(pool, worker, {
+      operationTypes: ["INGEST"],
+      limit: 1,
+      ...lease,
+    });
+    expect(
+      await failTask(pool, worker, ingest as never, {
+        code: "UNSUPPORTED_MEDIA",
+        message: "no streams",
+        retryable: false,
+      }),
+    ).toBe("failed");
+    const [ready] = await claimTasks(pool, worker, {
+      operationTypes: ["TRANSCRIPTS_READY"],
+      limit: 1,
+      ...lease,
+    });
+    expect(ready?.operationKey).toBe(barrier);
+  });
+
   test("a spawned task can hold back a waiting barrier", async () => {
     const worker = await activeWorker();
     const scan = key("scan");
@@ -476,18 +530,15 @@ describe("work discovered mid-job", () => {
       ...lease,
     });
     const ingest = key("ingest");
-    await commitTask(pool, worker, scanTask as never, {
-      ...result({ files: 1 }),
-      spawn: [
-        {
-          operationType: "INGEST",
-          operationKey: ingest,
-          input: {},
-          dependsOnKeys: [],
-          requiredByKeys: [barrier],
-        },
-      ],
-    });
+    await commitTask(pool, worker, scanTask as never, result({ files: 1 }), async () => [
+      {
+        operationType: "INGEST",
+        operationKey: ingest,
+        input: {},
+        dependsOnKeys: [],
+        requiredByKeys: [barrier],
+      },
+    ]);
     const next = await claimTasks(pool, worker, {
       operationTypes: ["INGEST", "TRANSCRIPTS_READY"],
       limit: 4,
@@ -516,18 +567,15 @@ describe("work discovered mid-job", () => {
     });
     const scanTask = claimed.find((task) => task.operationKey === first);
     await expect(
-      commitTask(pool, worker, scanTask as never, {
-        ...result({}),
-        spawn: [
-          {
-            operationType: "INGEST",
-            operationKey: key("late"),
-            input: {},
-            dependsOnKeys: [],
-            requiredByKeys: [second],
-          },
-        ],
-      }),
+      commitTask(pool, worker, scanTask as never, result({}), async () => [
+        {
+          operationType: "INGEST",
+          operationKey: key("late"),
+          input: {},
+          dependsOnKeys: [],
+          requiredByKeys: [second],
+        },
+      ]),
     ).rejects.toThrow(/already started/);
   });
 });
