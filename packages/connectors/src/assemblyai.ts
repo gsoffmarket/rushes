@@ -9,7 +9,7 @@
 // submitting again.
 
 import { z } from "zod";
-import { ConnectorError, gatewayRequest, joinUrl } from "./gateway.js";
+import { ConnectorError, gatewayRequest, joinUrl } from "./gateway.ts";
 
 export const UPLOAD_BYTES_MAX = 7_500_000;
 export const SPEECH_MODEL = "assemblyai-stt-3-7";

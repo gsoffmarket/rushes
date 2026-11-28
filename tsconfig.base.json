@@ -13,6 +13,8 @@
     "skipLibCheck": true,
     "declaration": true,
     "composite": true,
-    "sourceMap": true
+    "sourceMap": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
   }
 }

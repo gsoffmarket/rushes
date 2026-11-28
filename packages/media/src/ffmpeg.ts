@@ -17,7 +17,7 @@ import {
   type Rational,
   secondsToUs,
   usToSeconds,
-} from "./timecode.js";
+} from "./timecode.ts";
 
 export interface Tools {
   readonly ffmpeg: string;

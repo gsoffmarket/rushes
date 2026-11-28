@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CHUNK_US, type ChunkWord, mergeChunks, planChunks, quoteOf } from "./speech.js";
+import { CHUNK_US, type ChunkWord, mergeChunks, planChunks, quoteOf } from "./speech.ts";
 
 const word = (text: string, startMs: number, endMs = startMs + 200): ChunkWord => ({
   text,

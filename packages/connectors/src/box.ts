@@ -9,7 +9,7 @@
 // version.
 
 import { z } from "zod";
-import { ConnectorError, gatewayRequest, joinUrl } from "./gateway.js";
+import { ConnectorError, gatewayRequest, joinUrl } from "./gateway.ts";
 
 export interface BoxGateway {
   readonly apiBase: string; // gateway URL that maps to https://api.box.com

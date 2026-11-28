@@ -6,9 +6,9 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { getTranscript, pollDelayMs, submitTranscript } from "./assemblyai.js";
-import { type BoxGateway, downloadRange, ensureFolder, listFolder, uploadNew } from "./box.js";
-import { ConnectorError, retryAfterMs } from "./gateway.js";
+import { getTranscript, pollDelayMs, submitTranscript } from "./assemblyai.ts";
+import { type BoxGateway, downloadRange, ensureFolder, listFolder, uploadNew } from "./box.ts";
+import { ConnectorError, retryAfterMs } from "./gateway.ts";
 
 type Handler = (request: IncomingMessage, response: ServerResponse, body: Buffer) => void;
 let handler: Handler = () => {};

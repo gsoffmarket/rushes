@@ -24,8 +24,8 @@ import {
   StaleWorkerError,
   sha256Hex,
   type WorkerIdentity,
-} from "./control.js";
-import { migrate } from "./migrate.js";
+} from "./control.ts";
+import { migrate } from "./migrate.ts";
 
 const serverUrl =
   process.env.CONTROL_DATABASE_URL ?? "postgres://rushes:rushes-local-only@127.0.0.1:54391/rushes";

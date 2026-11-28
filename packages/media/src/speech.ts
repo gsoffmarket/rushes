@@ -6,7 +6,7 @@
 // across the whole overlap was rejected: it would delete genuine repetition
 // ("no, no, no") that a documentary quote must keep.
 
-import { assertMicroseconds, type MediaRange } from "./timecode.js";
+import { assertMicroseconds, type MediaRange } from "./timecode.ts";
 
 export const CHUNK_US = 8 * 60 * 1_000_000;
 export const OVERLAP_US = 2 * 1_000_000;

@@ -16,7 +16,7 @@ import {
   runTool,
   stringoutCanvas,
   type Tools,
-} from "./ffmpeg.js";
+} from "./ffmpeg.ts";
 
 const tools: Tools = {
   ffmpeg: process.env.FFMPEG_BIN ?? "ffmpeg",

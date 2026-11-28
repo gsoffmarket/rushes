@@ -7,8 +7,8 @@
 // Python library, which keeps Python off the worker. Tests load the output
 // with the official opentimelineio package to prove it parses and round-trips.
 
-import type { SourceWord } from "./speech.js";
-import { formatElapsed, formatSrtTime, type Rational } from "./timecode.js";
+import type { SourceWord } from "./speech.ts";
+import { formatElapsed, formatSrtTime, type Rational } from "./timecode.ts";
 
 export type ReviewStatus = "proposed" | "approved" | "rejected";
 export type EvidenceType = "speech" | "visual";

@@ -5,7 +5,7 @@ import {
   operationKey,
   preparePlan,
   transcriptionTasks,
-} from "./operations.js";
+} from "./operations.ts";
 
 const productionId = "0198a1b2-0000-7000-8000-000000000001";
 const jobA = "0198a1b2-0000-7000-8000-00000000000a";

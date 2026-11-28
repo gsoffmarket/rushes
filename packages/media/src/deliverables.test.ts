@@ -15,8 +15,8 @@ import {
   retimeForStringout,
   selectsCsv,
   srt,
-} from "./deliverables.js";
-import type { SourceWord } from "./speech.js";
+} from "./deliverables.ts";
+import type { SourceWord } from "./speech.ts";
 
 const run = promisify(execFile);
 const python = process.env.OTIO_PYTHON ?? resolve(import.meta.dirname, "../../../.venv/bin/python");
