@@ -1,0 +1,14 @@
+# Local control database for development and integration tests.
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: rushes
+      POSTGRES_PASSWORD: rushes-local-only
+      POSTGRES_DB: rushes
+    ports:
+      - "127.0.0.1:54391:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "rushes"]
+      interval: 2s
+      retries: 30

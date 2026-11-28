@@ -1,0 +1,15 @@
+{
+  "name": "@rushes/control",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./control": "./src/control.ts",
+    "./migrate": "./src/migrate.ts"
+  },
+  "dependencies": {
+    "pg": "^8"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}
