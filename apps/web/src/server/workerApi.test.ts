@@ -30,7 +30,7 @@ Object.assign(process.env, {
 const { handleWorkerRequest } = await import("./workerApi.ts");
 const { db } = await import("./db.ts");
 const { createProduction, grantConsent, saveBrief, startPreparation } = await import(
-  "./productions.ts"
+  "@rushes/productions/productions"
 );
 
 let admin: pg.Pool;

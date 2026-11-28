@@ -21,6 +21,31 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2))
 
+  apps/supervisor:
+    dependencies:
+      '@fly/sprites':
+        specifier: 0.2.5
+        version: 0.2.5
+      '@rushes/control':
+        specifier: workspace:^
+        version: link:../../packages/control
+      '@rushes/productions':
+        specifier: workspace:^
+        version: link:../../packages/productions
+      pg:
+        specifier: ^8
+        version: 8.23.1
+      zod:
+        specifier: ^4
+        version: 4.6.7
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+
   apps/web:
     dependencies:
       '@rushes/control':
@@ -32,6 +57,9 @@ importers:
       '@rushes/pipeline':
         specifier: workspace:^
         version: link:../../packages/pipeline
+      '@rushes/productions':
+        specifier: workspace:^
+        version: link:../../packages/productions
       next:
         specifier: '16'
         version: 16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -110,6 +138,25 @@ importers:
       zod:
         specifier: ^4
         version: 4.6.7
+
+  packages/productions:
+    dependencies:
+      '@rushes/control':
+        specifier: workspace:^
+        version: link:../control
+      '@rushes/pipeline':
+        specifier: workspace:^
+        version: link:../pipeline
+      pg:
+        specifier: ^8
+        version: 8.23.1
+      zod:
+        specifier: ^4
+        version: 4.6.7
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
 
 packages:
 
@@ -349,6 +396,12 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fly/sprites@0.2.5':
+    resolution: {integrity: sha512-id76YKeJyPe+OrO6yDA/wlIgiKFrs7eBLp43/Da7NQpizBP306+238H8qGxVTLtIe+npeTjsKi33NV/ioXVfEw==}
+    engines: {node: '>=24.0.0'}
+    bundledDependencies:
+      - '@fly/client-signals'
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1258,6 +1311,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fly/sprites@0.2.5': {}
 
   '@img/colour@1.1.0':
     optional: true
