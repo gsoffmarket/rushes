@@ -9,7 +9,15 @@
       "licence": "Public domain in the United States: solely created by NASA (Commons category PD NASA). The JFK Library lists the recording's copyright status as Public Domain.",
       "author": "NASA",
       "preparation": "Split into two halves at 09:00 and re-encoded to H.264/AAC 640x480 so each upload fits the Box connector's 50 MiB limit.",
-      "uploadedAs": ["kennedy-rice-1962-part1.mp4", "kennedy-rice-1962-part2.mp4"]
+      "uploadedAs": [
+        "kennedy-rice-1962-part1.mp4",
+        "kennedy-rice-1962-part2.mp4"
+      ],
+      "originalSha256": "ece7197aa425857b56f7e3d014ece5853e9d7b501cc90f7978decfd613f47264",
+      "uploadedSha256": {
+        "kennedy-rice-1962-part1.mp4": "b27f2071433ab718ce9b1e1344201fa6648b1a5fe127af2444d058b0df952d13",
+        "kennedy-rice-1962-part2.mp4": "d77e5a5052cbc8a77fcee36e73df1ee0a8a9a1b5adc17e7b8fe6403c886f1b4d"
+      }
     },
     {
       "title": "President Nixon telephones the Apollo 11 crew on the Moon, 20 July 1969",
@@ -18,7 +26,13 @@
       "licence": "Public domain in the United States: solely created by NASA (Commons category PD NASA).",
       "author": "NASA",
       "preparation": "Re-encoded to H.264/AAC.",
-      "uploadedAs": ["nixon-apollo11-call-1969.mp4"]
+      "uploadedAs": [
+        "nixon-apollo11-call-1969.mp4"
+      ],
+      "originalSha256": "a2f62193bf68c2862ae12931b84e014b6aa732de561c038aaefd588a3bc05f40",
+      "uploadedSha256": {
+        "nixon-apollo11-call-1969.mp4": "f918140085fdcd5ef6b5292f33e0959d37f5fc4390d308d84af737f31ba505a6"
+      }
     },
     {
       "title": "Apollo 11 crew prelaunch press conference, 15 July 1969",
@@ -27,7 +41,13 @@
       "licence": "Public domain in the United States: solely created by NASA (Commons category PD NASA). NASA ID KSC-19690715-MH-NAS01-0001.",
       "author": "NASA",
       "preparation": "First 8 minutes, re-encoded to H.264/AAC. Added after the first run to demonstrate folder watching.",
-      "uploadedAs": ["apollo11-prelaunch-press-1969.mp4"]
+      "uploadedAs": [
+        "apollo11-prelaunch-press-1969.mp4"
+      ],
+      "originalSha256": "4da0c46577312584626208fe0da9da2d65ff3f97cc61a8fb82ee4f424a859477",
+      "uploadedSha256": {
+        "apollo11-prelaunch-press-1969.mp4": "f68c009da347d2d3740c330a8ef11beda523c75ab66b7c36434b408d52e73dce"
+      }
     }
   ]
 }
