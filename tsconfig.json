@@ -1,8 +1,17 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/media" },
-    { "path": "packages/control" },
-    { "path": "packages/connectors" }
+    {
+      "path": "packages/media"
+    },
+    {
+      "path": "packages/control"
+    },
+    {
+      "path": "packages/connectors"
+    },
+    {
+      "path": "packages/pipeline"
+    }
   ]
 }

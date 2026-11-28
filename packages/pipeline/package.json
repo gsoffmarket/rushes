@@ -1,0 +1,11 @@
+{
+  "name": "@rushes/pipeline",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./operations": "./src/operations.ts"
+  },
+  "dependencies": {
+    "zod": "^4"
+  }
+}
