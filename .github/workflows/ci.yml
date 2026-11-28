@@ -49,3 +49,7 @@ jobs:
         env:
           OTIO_PYTHON: python
           CONTROL_DATABASE_URL: postgres://rushes:rushes-ci-only@127.0.0.1:5432/rushes
+      - name: Build the web app
+        run: pnpm --filter @rushes/web build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

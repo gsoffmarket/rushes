@@ -188,6 +188,9 @@ export async function createJob(
     kind: JobKind;
     budgetLimitUsd: string;
     tasks: readonly NewTask[];
+    // Runs in the job's transaction to write rows that reference the new job
+    // (its delivery) and return tasks whose inputs need its ID.
+    prepare?: (client: PoolClient, jobId: string) => Promise<readonly NewTask[]>;
   },
 ): Promise<string> {
   return transaction(pool, async (client) => {
@@ -199,7 +202,8 @@ export async function createJob(
     );
     const jobId = rows[0]?.id;
     if (!jobId) throw new Error(`production ${request.productionId} does not exist or is archived`);
-    await insertTasks(client, jobId, request.productionId, request.tasks);
+    const prepared = request.prepare ? await request.prepare(client, jobId) : [];
+    await insertTasks(client, jobId, request.productionId, [...request.tasks, ...prepared]);
     await emit(client, request.productionId, "job.queued", { kind: request.kind }, { jobId });
     return jobId;
   });
@@ -440,14 +444,21 @@ async function lockTask(
   worker: WorkerIdentity,
   taskId: string,
   leaseToken: string,
-): Promise<{ jobId: string; attempt: number; operationKey: string; operationType: string }> {
+): Promise<{
+  jobId: string;
+  attempt: number;
+  operationKey: string;
+  operationType: string;
+  input: unknown;
+}> {
   const { rows } = await client.query<{
     job_id: string;
     attempt: number;
     operation_key: string;
     operation_type: string;
+    input: unknown;
   }>(
-    `SELECT job_id, attempt, operation_key, operation_type FROM tasks
+    `SELECT job_id, attempt, operation_key, operation_type, input FROM tasks
      WHERE id = $1 AND production_id = $2 AND lease_token_hash = $3 AND lease_generation = $4
        AND state IN ('leased', 'waiting_provider') AND lease_expires_at > now()
      FOR UPDATE`,
@@ -460,6 +471,7 @@ async function lockTask(
     attempt: task.attempt,
     operationKey: task.operation_key,
     operationType: task.operation_type,
+    input: task.input,
   };
 }
 
@@ -535,7 +547,13 @@ export interface TaskResult {
 // adopted results too, because a reused result still has to unlock this job.
 export type Projection = (
   client: PoolClient,
-  commit: { operationId: string; adopted: boolean; jobId: string },
+  commit: {
+    operationId: string;
+    adopted: boolean;
+    jobId: string;
+    operationType: string;
+    input: unknown;
+  },
 ) => Promise<readonly NewTask[]>;
 
 export async function commitTask(
@@ -587,7 +605,15 @@ export async function commitTask(
       "UPDATE tasks SET state = 'succeeded', operation_id = $2, lease_token_hash = NULL, lease_expires_at = NULL, error = NULL, updated_at = now() WHERE id = $1",
       [lease.taskId, operationId],
     );
-    const spawn = project ? await project(client, { operationId, adopted, jobId: task.jobId }) : [];
+    const spawn = project
+      ? await project(client, {
+          operationId,
+          adopted,
+          jobId: task.jobId,
+          operationType: task.operationType,
+          input: task.input,
+        })
+      : [];
     await insertTasks(client, task.jobId, worker.productionId, spawn);
     await emit(
       client,

@@ -7,7 +7,7 @@
   },
   "type": "module",
   "scripts": {
-    "typecheck": "tsc -b",
+    "typecheck": "tsc -b && tsc -p apps/web",
     "test": "vitest run --passWithNoTests",
     "lint": "biome check ."
   },
