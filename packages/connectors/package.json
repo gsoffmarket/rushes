@@ -1,0 +1,15 @@
+{
+  "name": "@rushes/connectors",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./gateway": "./src/gateway.ts",
+    "./box": "./src/box.ts",
+    "./assemblyai": "./src/assemblyai.ts",
+    "./model": "./src/model.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "zod": "^4"
+  }
+}
