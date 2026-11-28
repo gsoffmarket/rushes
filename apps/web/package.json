@@ -16,6 +16,7 @@
     "@rushes/control": "workspace:^",
     "@rushes/media": "workspace:^",
     "@rushes/pipeline": "workspace:^",
+    "@rushes/productions": "workspace:^",
     "next": "16",
     "pg": "^8",
     "react": "19",

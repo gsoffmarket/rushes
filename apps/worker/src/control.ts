@@ -4,6 +4,7 @@
 // provider requests are upserts. A 409 is never retried: it means this worker
 // was replaced or lost its lease, and the right response is to stop.
 
+import { readFile, writeFile } from "node:fs/promises";
 import type { OperationType } from "@rushes/pipeline/operations";
 
 export class FencedError extends Error {
@@ -49,19 +50,38 @@ export class ControlClient {
     token: string,
     readonly productionId: string,
     readonly generation: number,
+    private readonly tokenPath: string,
   ) {
     this.#token = token;
   }
 
-  static async bootstrap(baseUrl: string, nonce: string): Promise<ControlClient> {
-    const body = await send(baseUrl, "POST", "workers/bootstrap", null, { nonce });
-    const identity = body as { token: string; productionId: string; generation: number };
-    return new ControlClient(baseUrl, identity.token, identity.productionId, identity.generation);
+  // connect exchanges the single-use bootstrap nonce for a token. When the
+  // service restarts after a crash the nonce is spent, so the last token saved
+  // on disk is used instead; it only works while this worker's lease is still
+  // live, and otherwise the supervisor replaces the Sprite.
+  static async connect(baseUrl: string, nonce: string, tokenPath: string): Promise<ControlClient> {
+    let token: string;
+    try {
+      token = (
+        (await send(baseUrl, "POST", "workers/bootstrap", null, { nonce })) as { token: string }
+      ).token;
+    } catch (error) {
+      if (!(error instanceof FencedError)) throw error;
+      token = (await readFile(tokenPath, "utf8").catch(() => "")).trim();
+      if (!token) throw error;
+    }
+    const claims = JSON.parse(
+      Buffer.from(token.split(".")[0] ?? "", "base64url").toString("utf8"),
+    ) as { p: string; g: number };
+    const client = new ControlClient(baseUrl, token, claims.p, claims.g, tokenPath);
+    await client.heartbeat();
+    return client;
   }
 
   async heartbeat(): Promise<void> {
     const body = (await this.post("workers/heartbeat", {})) as { token: string };
     this.#token = body.token;
+    await writeFile(this.tokenPath, body.token, { mode: 0o600 });
   }
 
   async claim(operationTypes: readonly OperationType[], limit: number): Promise<Task[]> {

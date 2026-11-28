@@ -1,0 +1,17 @@
+{
+  "name": "@rushes/productions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./productions": "./src/productions.ts"
+  },
+  "dependencies": {
+    "@rushes/control": "workspace:^",
+    "@rushes/pipeline": "workspace:^",
+    "pg": "^8",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

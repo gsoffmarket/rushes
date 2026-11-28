@@ -1,0 +1,20 @@
+{
+  "name": "@rushes/supervisor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bundle": "esbuild src/main.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/rushes-supervisor.mjs --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --legal-comments=external",
+    "start": "node dist/rushes-supervisor.mjs"
+  },
+  "dependencies": {
+    "@fly/sprites": "0.2.5",
+    "@rushes/control": "workspace:^",
+    "@rushes/productions": "workspace:^",
+    "pg": "^8",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2"
+  }
+}
