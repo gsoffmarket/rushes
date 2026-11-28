@@ -1,0 +1,25 @@
+{
+  "name": "@rushes/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "@types/react": "19",
+    "@types/react-dom": "19"
+  },
+  "dependencies": {
+    "@rushes/control": "workspace:^",
+    "@rushes/media": "workspace:^",
+    "@rushes/pipeline": "workspace:^",
+    "next": "16",
+    "pg": "^8",
+    "react": "19",
+    "react-dom": "19",
+    "zod": "^4"
+  }
+}

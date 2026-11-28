@@ -178,7 +178,9 @@ CREATE TABLE artifacts (
   size_bytes bigint NOT NULL CHECK (size_bytes > 0),
   mime_type text NOT NULL CHECK (char_length(mime_type) <= 100),
   operation_id uuid REFERENCES operations (id),
-  UNIQUE (delivery_id, relative_path)
+  selection_revision_id uuid REFERENCES selection_revisions (id),
+  UNIQUE (delivery_id, relative_path),
+  CHECK ((kind = 'clip') = (selection_revision_id IS NOT NULL))
 );
 
 CREATE TABLE watch_configs (
