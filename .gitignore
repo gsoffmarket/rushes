@@ -22,3 +22,5 @@ test-results/
 *.flac
 .DS_Store
 .venv/
+apps/web/next-env.d.ts
+apps/web/AGENTS.md
