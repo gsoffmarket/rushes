@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
-  },
-  "scripts": {
-    "test": "vitest run"
+    "./timecode": "./src/timecode.ts",
+    "./ffmpeg": "./src/ffmpeg.ts",
+    "./speech": "./src/speech.ts",
+    "./deliverables": "./src/deliverables.ts"
   },
   "dependencies": {
     "zod": "^4"

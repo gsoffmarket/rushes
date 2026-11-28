@@ -6,7 +6,7 @@
 // across the whole overlap was rejected: it would delete genuine repetition
 // ("no, no, no") that a documentary quote must keep.
 
-import { type MediaRange, assertMicroseconds } from "./timecode.js";
+import { assertMicroseconds, type MediaRange } from "./timecode.js";
 
 export const CHUNK_US = 8 * 60 * 1_000_000;
 export const OVERLAP_US = 2 * 1_000_000;
@@ -26,7 +26,8 @@ export function planChunks(
 ): ChunkPlan[] {
   assertMicroseconds(durationUs, "duration");
   if (durationUs === 0) return [];
-  if (overlapUs >= chunkUs) throw new Error(`overlap ${overlapUs} must be shorter than chunk ${chunkUs}`);
+  if (overlapUs >= chunkUs)
+    throw new Error(`overlap ${overlapUs} must be shorter than chunk ${chunkUs}`);
   const chunks: ChunkPlan[] = [];
   for (let inUs = 0; inUs < durationUs; inUs += chunkUs) {
     if (inUs > 0 && durationUs - inUs <= overlapUs) break;
@@ -117,8 +118,13 @@ function normalise(text: string): string {
 
 // quoteOf derives quote text strictly from stored words. Model output never
 // supplies quote text; it supplies word IDs and this rebuilds the words.
-export function quoteOf(words: readonly SourceWord[], firstOrdinal: number, lastOrdinal: number): string {
-  if (lastOrdinal < firstOrdinal) throw new Error(`quote ${firstOrdinal}..${lastOrdinal} is inverted`);
+export function quoteOf(
+  words: readonly SourceWord[],
+  firstOrdinal: number,
+  lastOrdinal: number,
+): string {
+  if (lastOrdinal < firstOrdinal)
+    throw new Error(`quote ${firstOrdinal}..${lastOrdinal} is inverted`);
   const span = words.slice(firstOrdinal, lastOrdinal + 1);
   if (span.length !== lastOrdinal - firstOrdinal + 1 || span[0]?.ordinal !== firstOrdinal) {
     throw new Error(`quote ${firstOrdinal}..${lastOrdinal} is outside the transcript`);
