@@ -7,6 +7,7 @@
 // The loop stops for good when the control plane says this worker was
 // fenced; it never tries to outlive its replacement.
 
+import { join } from "node:path";
 import { ConnectorError } from "@rushes/connectors/gateway";
 import { modelClient } from "@rushes/connectors/model";
 import type { OperationType } from "@rushes/pipeline/operations";
@@ -37,9 +38,10 @@ const handlers: Record<OperationType, Handler> = {
 
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
-  const control = await ControlClient.bootstrap(
+  const control = await ControlClient.connect(
     config.WORKER_API_BASE_URL,
     config.WORKER_BOOTSTRAP_NONCE,
+    join(config.WORKER_DATA_DIR, "token"),
   );
   delete process.env.WORKER_BOOTSTRAP_NONCE;
   log("worker_ready", "bootstrapped", {
