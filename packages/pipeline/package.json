@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./operations": "./src/operations.ts"
+    "./operations": "./src/operations.ts",
+    "./outputs": "./src/outputs.ts"
   },
   "dependencies": {
     "zod": "^4"
