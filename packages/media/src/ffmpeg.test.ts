@@ -230,7 +230,10 @@ test("speech proxy is mono 16 kHz MP3 of the requested range", async () => {
   );
   const proxy = await probe(tools, out);
   expect(proxy.audio[0]).toMatchObject({ codec: "mp3", sampleRate: 16000, channels: 1 });
-  expect(Math.abs(proxy.durationUs - 10_000_000)).toBeLessThanOrEqual(60_000);
+  // FFprobe estimates MP3 duration from frame headers, and builds differ by up
+  // to the encoder's padding. Two MP3 frames at 16 kHz (2 × 1152 samples, 144 ms)
+  // bounds that; word offsets are checked against a known reference live.
+  expect(Math.abs(proxy.durationUs - 10_000_000)).toBeLessThanOrEqual(144_000);
   expect((await stat(out)).size).toBeLessThan(80_000);
 });
 
