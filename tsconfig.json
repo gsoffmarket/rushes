@@ -1,4 +1,4 @@
 {
   "files": [],
-  "references": [{ "path": "packages/media" }]
+  "references": [{ "path": "packages/media" }, { "path": "packages/control" }]
 }
