@@ -42,7 +42,7 @@ export default async function Productions() {
         </table>
       )}
       <h2>{copy.newProduction}</h2>
-      <NewProductionForm action={createProductionAction} />
+      <NewProductionForm action={createProductionAction} fixedFolders={who.mode === "demo"} />
     </Shell>
   );
 }

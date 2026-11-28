@@ -23,6 +23,8 @@ export const copy = {
   deliveryFolder: "Delivery folder ID in Box",
   deliveryFolderHint: "Use a separate folder. Rushes never writes next to your originals.",
   language: "Spoken language code",
+  demoFolders:
+    "The live example reads from the demo recordings folder and delivers to the demo delivery folder.",
   create: "Create production",
   brief: "Brief",
   briefHint:

@@ -56,11 +56,16 @@ export async function createProductionAction(
   if (!who) redirect("/sign-in");
   let id: string;
   try {
-    id = await createProduction(
-      db(),
-      who.installationId,
-      NewProduction.parse(Object.fromEntries(form)),
-    );
+    const fields = Object.fromEntries(form);
+    if (who.mode === "demo") {
+      const { DEMO_SOURCE_ROOT_ID, DEMO_OUTPUT_ROOT_ID } = env();
+      if (!DEMO_SOURCE_ROOT_ID || !DEMO_OUTPUT_ROOT_ID) {
+        return { error: "The live example has no demo folders configured yet." };
+      }
+      fields.sourceRootId = DEMO_SOURCE_ROOT_ID;
+      fields.outputRootId = DEMO_OUTPUT_ROOT_ID;
+    }
+    id = await createProduction(db(), who.installationId, NewProduction.parse(fields));
   } catch (error) {
     return failure(error);
   }

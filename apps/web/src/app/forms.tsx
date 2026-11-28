@@ -17,7 +17,13 @@ function Feedback({ state }: { state: ActionState }) {
   );
 }
 
-export function NewProductionForm({ action }: { action: Action }) {
+export function NewProductionForm({
+  action,
+  fixedFolders,
+}: {
+  action: Action;
+  fixedFolders: boolean;
+}) {
   const [state, submit, pending] = useActionState(action, { error: null });
   return (
     <form action={submit} className="panel">
@@ -25,16 +31,21 @@ export function NewProductionForm({ action }: { action: Action }) {
         {copy.title}
         <input name="title" required maxLength={200} />
       </label>
-      <label>
-        {copy.sourceFolder}
-        <span className="muted">{copy.sourceFolderHint}</span>
-        <input name="sourceRootId" required inputMode="numeric" pattern="\d{1,32}" />
-      </label>
-      <label>
-        {copy.deliveryFolder}
-        <span className="muted">{copy.deliveryFolderHint}</span>
-        <input name="outputRootId" required inputMode="numeric" pattern="\d{1,32}" />
-      </label>
+      {fixedFolders ? <p className="muted">{copy.demoFolders}</p> : null}
+      {fixedFolders ? null : (
+        <>
+          <label>
+            {copy.sourceFolder}
+            <span className="muted">{copy.sourceFolderHint}</span>
+            <input name="sourceRootId" required inputMode="numeric" pattern="\d{1,32}" />
+          </label>
+          <label>
+            {copy.deliveryFolder}
+            <span className="muted">{copy.deliveryFolderHint}</span>
+            <input name="outputRootId" required inputMode="numeric" pattern="\d{1,32}" />
+          </label>
+        </>
+      )}
       <label>
         {copy.language}
         <input name="language" defaultValue="en" pattern="[a-z]{2,3}(-[A-Z]{2})?" />

@@ -21,6 +21,16 @@ const schema = z
     OIDC_CLIENT_ID: z.string().min(1).optional(),
     OIDC_CLIENT_SECRET: z.string().min(1).optional(),
     OWNER_SUBJECT: z.string().min(1).optional(),
+    // Demo mode only: the Box folders every demo production reads from and
+    // delivers to, so a visitor can never point Rushes at other folders.
+    DEMO_SOURCE_ROOT_ID: z
+      .string()
+      .regex(/^\d{1,32}$/)
+      .optional(),
+    DEMO_OUTPUT_ROOT_ID: z
+      .string()
+      .regex(/^\d{1,32}$/)
+      .optional(),
   })
   .refine(
     (settings) =>

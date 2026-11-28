@@ -1,0 +1,22 @@
+# The control database: PostgreSQL 18 on one Machine with a volume, reachable
+# only over Fly's private network (no public service). Chosen over Managed
+# Postgres to stay inside the free plan's three Machines; backups are the
+# volume's daily snapshots.
+app = "rushes-db-459"
+primary_region = "iad"
+
+[build]
+  image = "postgres:18"
+
+[env]
+  POSTGRES_USER = "rushes"
+  POSTGRES_DB = "rushes"
+  PGDATA = "/var/lib/postgresql/18/docker"
+
+[mounts]
+  source = "pgdata"
+  destination = "/var/lib/postgresql"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
