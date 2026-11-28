@@ -1,0 +1,14 @@
+{
+  "name": "@rushes/media",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4"
+  }
+}
