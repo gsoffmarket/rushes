@@ -47,6 +47,8 @@ export interface NewTask {
   readonly operationKey: string;
   readonly input: unknown;
   readonly dependsOnKeys: readonly string[];
+  // Tasks already in the job that must also wait for this new one.
+  readonly requiredByKeys?: readonly string[];
   readonly maxAttempts?: number;
 }
 
@@ -135,21 +137,42 @@ async function insertTasks(
     );
     inserted += rowCount ?? 0;
   }
-  const keys = [...new Set(tasks.flatMap((task) => [task.operationKey, ...task.dependsOnKeys]))];
-  const { rows } = await client.query<{ id: string; operation_key: string }>(
-    "SELECT id, operation_key FROM tasks WHERE job_id = $1 AND operation_key = ANY($2)",
+  const keys = [
+    ...new Set(
+      tasks.flatMap((task) => [
+        task.operationKey,
+        ...task.dependsOnKeys,
+        ...(task.requiredByKeys ?? []),
+      ]),
+    ),
+  ];
+  const { rows } = await client.query<{ id: string; operation_key: string; state: string }>(
+    "SELECT id, operation_key, state FROM tasks WHERE job_id = $1 AND operation_key = ANY($2)",
     [jobId, keys],
   );
-  const idByKey = new Map(rows.map((row) => [row.operation_key, row.id]));
+  const byKey = new Map(rows.map((row) => [row.operation_key, row]));
+  const link = async (taskKey: string, dependsOnKey: string) => {
+    const dependent = byKey.get(taskKey);
+    const dependency = byKey.get(dependsOnKey);
+    if (!dependent || !dependency) {
+      throw new Error(`task ${taskKey} depends on unknown task ${dependsOnKey}`);
+    }
+    await client.query(
+      "INSERT INTO task_dependencies (job_id, task_id, depends_on_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+      [jobId, dependent.id, dependency.id],
+    );
+  };
   for (const task of tasks) {
-    for (const dependency of task.dependsOnKeys) {
-      const dependsOnId = idByKey.get(dependency);
-      if (!dependsOnId)
-        throw new Error(`task ${task.operationKey} depends on unknown task ${dependency}`);
-      await client.query(
-        "INSERT INTO task_dependencies (job_id, task_id, depends_on_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
-        [jobId, idByKey.get(task.operationKey), dependsOnId],
-      );
+    for (const dependency of task.dependsOnKeys) await link(task.operationKey, dependency);
+    for (const dependent of task.requiredByKeys ?? []) {
+      // Adding a prerequisite to a task that has already started would let it
+      // run without that input; the planner must only extend waiting tasks.
+      if (byKey.get(dependent)?.state !== "pending") {
+        throw new Error(
+          `task ${dependent} already started; cannot add prerequisite ${task.operationKey}`,
+        );
+      }
+      await link(dependent, task.operationKey);
     }
   }
   return inserted;

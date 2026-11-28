@@ -450,3 +450,84 @@ describe("supervision", () => {
     expect(Number(events[1]?.seq)).toBeGreaterThan(Number(events[0]?.seq));
   });
 });
+
+describe("work discovered mid-job", () => {
+  test("a spawned task can hold back a waiting barrier", async () => {
+    const worker = await activeWorker();
+    const scan = key("scan");
+    const barrier = key("barrier");
+    await createJob(pool, {
+      productionId,
+      kind: "PREPARE",
+      budgetLimitUsd: "1",
+      tasks: [
+        { operationType: "SCAN", operationKey: scan, input: {}, dependsOnKeys: [] },
+        {
+          operationType: "TRANSCRIPTS_READY",
+          operationKey: barrier,
+          input: {},
+          dependsOnKeys: [scan],
+        },
+      ],
+    });
+    const [scanTask] = await claimTasks(pool, worker, {
+      operationTypes: ["SCAN"],
+      limit: 1,
+      ...lease,
+    });
+    const ingest = key("ingest");
+    await commitTask(pool, worker, scanTask as never, {
+      ...result({ files: 1 }),
+      spawn: [
+        {
+          operationType: "INGEST",
+          operationKey: ingest,
+          input: {},
+          dependsOnKeys: [],
+          requiredByKeys: [barrier],
+        },
+      ],
+    });
+    const next = await claimTasks(pool, worker, {
+      operationTypes: ["INGEST", "TRANSCRIPTS_READY"],
+      limit: 4,
+      ...lease,
+    });
+    expect(next.map((task) => task.operationKey)).toEqual([ingest]);
+  });
+
+  test("refuses to add a prerequisite to a task that already started", async () => {
+    const worker = await activeWorker();
+    const first = key("first");
+    const second = key("second");
+    await createJob(pool, {
+      productionId,
+      kind: "PREPARE",
+      budgetLimitUsd: "1",
+      tasks: [
+        { operationType: "SCAN", operationKey: first, input: {}, dependsOnKeys: [] },
+        { operationType: "PROBE", operationKey: second, input: {}, dependsOnKeys: [] },
+      ],
+    });
+    const claimed = await claimTasks(pool, worker, {
+      operationTypes: ["SCAN", "PROBE"],
+      limit: 2,
+      ...lease,
+    });
+    const scanTask = claimed.find((task) => task.operationKey === first);
+    await expect(
+      commitTask(pool, worker, scanTask as never, {
+        ...result({}),
+        spawn: [
+          {
+            operationType: "INGEST",
+            operationKey: key("late"),
+            input: {},
+            dependsOnKeys: [],
+            requiredByKeys: [second],
+          },
+        ],
+      }),
+    ).rejects.toThrow(/already started/);
+  });
+});
