@@ -34,11 +34,17 @@ export class SpriteFleet {
     });
     // FFmpeg is not part of the Sprite base image, so the worker's media
     // engine is installed from the distribution's packages on first boot.
-    await sprite.exec(
-      "command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends ffmpeg)",
+    // exec does not run a shell, so shell syntax goes through bash -c.
+    await sprite.execFile(
+      "bash",
+      [
+        "-c",
+        "command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends ffmpeg)",
+      ],
       { timeout: 10 * 60_000 },
     );
-    await sprite.exec(`mkdir -p ${WORKER_DIR}/data && chmod 700 ${WORKER_DIR}/data`);
+    await sprite.execFile("mkdir", ["-p", `${WORKER_DIR}/data`]);
+    await sprite.execFile("chmod", ["700", `${WORKER_DIR}/data`]);
     await sprite.filesystem().writeFile(BUNDLE_PATH, worker.bundle, { mode: 0o644 });
     const { stdout } = await sprite.execFile("sha256sum", [BUNDLE_PATH]);
     const installed = String(stdout).split(/\s+/)[0];
